@@ -4,16 +4,22 @@ const app = express(); //ye ek express application ka instance create krta hai a
 const connectDB = require("./config/database");
 const User = require("./model/user");
 
+app.use(express.json());
 app.post("/signup", async (req, res) => {
-  //creating an instance of the User model
-  const user = new User({
-    firstName: "Abhishek",
-    lastName: "Anand",
-    email: "Abhishek@anand",
-    password: "abhi@123",
-  });
-  await user.save();
-  res.send("user added successfully");
+  //creating a new instance of the User model
+  // const user = new User({
+  //   firstName: "Abhishek",
+  //   lastName: "Anand",
+  //   email: "Abhishek@anand",
+  //   password: "abhi@123",
+  // });
+  const user = new User(req.body);
+  try {
+    await user.save();
+    res.send("user added successfully");
+  } catch (err) {
+    res.send("some error occurs");
+  }
 });
 
 connectDB()
