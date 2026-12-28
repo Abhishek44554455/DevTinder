@@ -1,0 +1,20 @@
+{
+  "name": "akshay",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "dev": "nodemon src/app.js"
+  },
+  "keywords": [
+    "nodejs",
+    "mongodb"
+  ],
+  "author": "Abhishek Anand",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "express": "^5.3.0",
+    "mongoose": "^9.13.7",
+    "nodemon": "^3.1.14"
+  }
+}
