@@ -6,11 +6,22 @@ const User = require("./model/user");
 
 app.use(express.json());
 app.post("/signup", async (req, res) => {
+<<<<<<< HEAD
+=======
+  //creating a new instance of the User model
+  // const user = new User({
+  //   firstName: "Abhishek",
+  //   lastName: "Anand",
+  //   email: "Abhishek@anand",
+  //   password: "abhi@123",
+  // });
+>>>>>>> 2f70b03bd7e9170c5247f99eb4d6d341e2fa7015
   const user = new User(req.body);
   try {
     await user.save();
     res.send("user added successfully");
   } catch (err) {
+<<<<<<< HEAD
     res.status(404).send(err);
   }
 });
@@ -35,6 +46,9 @@ app.get("/feed", async (req, res) => {
     res.send(user);
   } catch (err) {
     res.send(err);
+=======
+    res.send("some error occurs");
+>>>>>>> 2f70b03bd7e9170c5247f99eb4d6d341e2fa7015
   }
 });
 
