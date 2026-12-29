@@ -1,22 +1,53 @@
 const mongoose = require("mongoose");
 
-const userSchema = new mongoose.Schema({
-  firstName: {
-    type: String,
+const userSchema = new mongoose.Schema(
+  {
+    firstName: {
+      type: String,
+      required: true,
+      minlength: 4,
+      maxlength: 50,
+    },
+    lastName: {
+      type: String,
+      minlength: 4,
+      maxlength: 50,
+    },
+    email: {
+      type: String,
+      unique: true,
+      required: true,
+      lowercase: true,
+      trim: true,
+    },
+    password: {
+      type: String,
+    },
+    age: {
+      type: Number,
+      minlength: 18,
+    },
+    gender: {
+      type: String,
+      enum: ["male", "female", "other"],
+    },
+    photoURL: {
+      type: String,
+      default:
+        "https://imgs.search.brave.com/FK8kfYRB0bZAuQU1PvdKzZCmemlJvAN0yPMdjf4mexg/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9pbWFn/ZS5zaHV0dGVyc3Rv/Y2suY29tL2ltYWdl/LXBob3RvL3ZpZXct/bGEtbWVpamUtb25l/LW1vc3QtMjYwbnct/MjcxMzY4OTMyOS5q/cGc",
+    },
+    skills: {
+      type: [String],
+      validate: {
+        validator: (skills) => {
+          return skills.length <= 2;
+        },
+        message: "maximum 3 skills are allowed",
+      },
+    },
   },
-  lastName: {
-    type: String,
-  },
-  email: {
-    type: String,
-  },
-  password: {
-    type: String,
-  },
-  age: {
-    type: Number,
-  },
-});
+  { timestamps: true },
+);
 
-const User = mongoose.model("user", userSchema); 
+const User = mongoose.model("user", userSchema);
 module.exports = User;
