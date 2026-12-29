@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-
+const validator = require("validator");
 const userSchema = new mongoose.Schema(
   {
     firstName: {
@@ -19,6 +19,11 @@ const userSchema = new mongoose.Schema(
       required: true,
       lowercase: true,
       trim: true,
+      validate(value) {
+        if (!validator.isEmail(value)) {
+          throw new Error("email is invalid");
+        }
+      },
     },
     password: {
       type: String,
@@ -35,6 +40,11 @@ const userSchema = new mongoose.Schema(
       type: String,
       default:
         "https://imgs.search.brave.com/FK8kfYRB0bZAuQU1PvdKzZCmemlJvAN0yPMdjf4mexg/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9pbWFn/ZS5zaHV0dGVyc3Rv/Y2suY29tL2ltYWdl/LXBob3RvL3ZpZXct/bGEtbWVpamUtb25l/LW1vc3QtMjYwbnct/MjcxMzY4OTMyOS5q/cGc",
+      validate(value) {
+        if (!validator.isURL(value)) {
+          throw new Error("URL is required");
+        }
+      },
     },
     skills: {
       type: [String],
