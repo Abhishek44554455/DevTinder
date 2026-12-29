@@ -41,12 +41,12 @@ app.post("/login", async (req, res) => {
     if (!user) {
       throw new Error("invalid credentials");
     }
-    const isAllowed = await bcrypt.compare(password, user.password);
-    //create a jwt token
-    const token = jwt.sign({ _id: user._id }, "Abhi@123");
+    const isAllowed = await user.validatePassword(password);
+    // create a jwt token
+    const token = await user.getJWT();
     //add the token to the cookie and send the response back to the user
     if (isAllowed) {
-      res.cookie("token", token);
+      res.cookie("token", token, { expires: new Date(Date.now() + 900000) });
       res.send("login successfull");
     } else {
       throw new Error("invalid credentials");
@@ -57,24 +57,18 @@ app.post("/login", async (req, res) => {
 });
 app.get("/profile", userAuth, async (req, res) => {
   try {
-    //cookie validation
-    const cookies = req.cookies;
-    const { token } = cookies;
-    if (!token) {
-      throw new Error("invalid token");
-    }
-    // const user=token
-    const decoded = await jwt.verify(token, "Abhi@123");
-    // console.log(decoded);
-    // console.log(decoded._id);
-    const userId = decoded._id;
-    const user = await User.findById(userId);
-    if (!user) {
-      throw new Error("user not exist");
-    }
+    const user = req.user;
     res.send(user);
   } catch (err) {
     res.send(err.message);
+  }
+});
+app.get("/sendConnectionRequest", userAuth, async (req, res) => {
+  try {
+    const user = req.user;
+    res.send(`${user.firstName} sent a connection request`);
+  } catch (err) {
+    res.send("ERROR: " + err.message);
   }
 });
 //API get user by email
