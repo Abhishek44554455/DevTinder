@@ -1,55 +1,50 @@
 const express = require("express");
 const app = express(); //ye ek express application ka instance create krta hai app ek object hai
 // const conectDB = require("./config/database");
+const bcrypt = require("bcrypt");
 const connectDB = require("./config/database");
 const User = require("./model/user");
+const { validateSignUp } = require("./utils/validation");
 
 app.use(express.json());
+//SIGNUP API
 app.post("/signup", async (req, res) => {
-  //   _id: ObjectId('6b335a12640409f0792b408a')
-  // firstName: "shubhman"
-  // lastName: "gill"
-  // email: "shubhman@gmail.com"
-  // password: "shubhman@123"
-  // gender: "male"
-  // photoURL: "https://imgs.search.brave.com/FK8kfYRB0bZAuQU1PvdKzZCmemlJvAN0yPMdjf4mexg/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9pbWFn/ZS5zaHV0dGVyc3Rv/Y2suY29tL2ltYWdl/LXBob3RvL3ZpZXct/bGEtbWVpamUtb25l/LW1vc3QtMjYwbnct/MjcxMzY4OTMyOS5q/cGc"
-
-  // skills: Array (4)
+  //validation of data
   try {
-    const {
+    validateSignUp(req);
+    //encrypting the password
+    const { firstName, lastName, email, password } = req.body;
+    const hashPassword = await bcrypt.hash(password, 10);
+    //save the user
+    const user = new User({
       firstName,
       lastName,
-      password,
       email,
-      age,
-      gender,
-      photoURL,
-      skills,
-    } = req.body;
-    if (!firstName || firstName.length < 4) {
-      throw new Error(
-        "first name should be mandatory and length should be greater than 4",
-      );
-    }
-    if (!lastName) {
-      throw new Error("last name should be required");
-    }
-    if (typeof age !== "number" || age < 18 || age > 100) {
-      throw new Error("age should be between 18 and 100");
-    }
-    if (password.length < 8) {
-      throw new Error("password should be more than 8 characters");
-    }
-
-    const user = new User(req.body);
+      password: hashPassword,
+    });
     await user.save();
-    res.send("user created successfully");
+    res.send("user saved successfully");
   } catch (err) {
-    // const user = new User(req.body);
-    // try {
-    //   await user.save();
-    //   res.send("user added successfully");
-    res.status(404).send(err.message);
+    res.send("Error" + err.message);
+  }
+});
+//LOGIN API
+app.post("/login", async (req,res) => {
+  //validate if email exist or not
+  try {
+    const { email, password } = req.body;
+    const user = await User.findOne({ email: email });
+    if (!user) {
+      throw new Error("invalid credentials");
+    }
+    const isAllowed = await bcrypt.compare(password, user.password);
+    if (isAllowed) {
+      res.send("login successfull");
+    } else {
+      throw new Error("invalid credentials");
+    }
+  } catch (err) {
+    res.status(400).send("ERROR: " + err.message);
   }
 });
 //API get user by email
