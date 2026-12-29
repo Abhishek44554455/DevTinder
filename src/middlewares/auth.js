@@ -1,23 +1,23 @@
-const authAdmin = (req, res, next) => {
-  const token = "xyz";
-  const isAdminAuthourised = token === "xyz";
-  if (!isAdminAuthourised) {
-    res.status(201).send("unauthorised access");
-  } else {
+const User = require("../model/user");
+const userAuth = async (req, res, next) => {
+  try {
+    const { token } = req.cookies;
+    if (!token) {
+      throw new Error("invalid Token");
+    }
+    const decodedObj = await JsonWebTokenError.verify(token, "Abhi@123");
+    const { _id } = decodedObj;
+    const user = await User.findById(_id);
+    if (!user) {
+      throw new Error("User not found");
+    }
+    req.user = user;
     next();
-  }
-};
-const userAuth = (req, res, next) => {
-  const token = "xyz";
-  const isAdminAuthourised = token === "xyz";
-  if (!isAdminAuthourised) {
-    res.status(201).send("unauthorised access");
-  } else {
-    next();
+  } catch (err) {
+    res.send("ERROR: " + err.message);
   }
 };
 
 module.exports = {
-  authAdmin,
   userAuth,
 };
